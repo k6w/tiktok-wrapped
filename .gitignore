@@ -1,0 +1,10 @@
+# Never commit a real TikTok export
+*.zip
+user_data*.json
+export-structure*.txt
+
+node_modules/
+dist/
+
+# Local agent files
+.baton/
