@@ -4,6 +4,8 @@
 
 **Your year, your wrapped.** A year in review made from your own TikTok data, on your own device.
 
+**[wrapped.drwn.net](https://wrapped.drwn.net)**
+
 <img src="docs/images/landing.webp" alt="The first page: the words Your year, your wrapped above a fan of story cards" width="860">
 
 </div>
@@ -37,7 +39,7 @@ Don't send that ZIP to anyone, and don't attach it to an issue here.
 
 ## Run it
 
-There's no hosted version yet, so you run it yourself. You need [Node.js](https://nodejs.org) 22.12 or newer, 24, or 26 and up.
+Use [wrapped.drwn.net](https://wrapped.drwn.net), or run your own copy. For that you need [Node.js](https://nodejs.org) 22.12 or newer, 24, or 26 and up.
 
 ```sh
 npm install
@@ -59,6 +61,7 @@ You can check this yourself: load the page, turn off your internet, then open yo
 **What this can't promise:**
 
 - Browser extensions can read any page you open, including this one.
+- Like any website, the host (Cloudflare, for wrapped.drwn.net) sees your IP address when the page loads. It never sees your file.
 - If someone else hosts a copy, you're trusting that they didn't change it. Running your own is safest.
 - A JSON export is one big file, so your messages pass through the worker's memory while it's read. We ignore them. With a TXT export, the message, login and profile files are never opened.
 
