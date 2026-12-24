@@ -1,0 +1,10 @@
+{
+  // Static files only: there is no server code. public/_headers holds the privacy rules.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "wrapped-drwn-net",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "wrapped.drwn.net", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

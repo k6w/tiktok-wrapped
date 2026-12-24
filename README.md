@@ -73,7 +73,7 @@ TikTok's export lists when a video was shown, but not for how long, who made it 
 
 ## Put it online
 
-Run `npm run build` and upload `dist/` to Cloudflare Pages or Netlify. Both read `public/_headers`, which holds the privacy rules. Don't use a host that ignores that file, such as GitHub Pages: the worker would lose the rule that blocks its requests.
+With Cloudflare, put your own name and domain in `wrangler.jsonc`, then run `npm run build` and `npx wrangler deploy`. Or upload `dist/` to Cloudflare Pages or Netlify. All of them read `public/_headers`, which holds the privacy rules. Don't use a host that ignores that file, such as GitHub Pages: the worker would lose the rule that blocks its requests.
 
 ## Work on it
 

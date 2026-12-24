@@ -8,3 +8,4 @@ dist/
 
 # Local agent files
 .baton/
+.wrangler/
