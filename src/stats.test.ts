@@ -34,11 +34,11 @@ describe('summarise', () => {
   });
   it('reads comments: words, whole emoji, repeats, and empty media comments', () => {
     const say = (text: string) => ({ t: at(1, 1), text });
-    const s = summarise({ ...empty, comments: [say('Cat cat 👩‍👩‍👧 😭😭'), say('N/A'), say('wait  what'), say('Wait what'), say('5 cats')] }, 2026);
-    expect(s.comments).toBe(5);
-    expect(s.topWords[0]).toEqual(['cat', 2]);
+    const s = summarise({ ...empty, comments: [say('Cat cat CAT cat 👩‍👩‍👧 😭😭'), say('N/A'), say('wait  what'), say('Wait what'), say('wait what '), say('5 cats')] }, 2026);
+    expect(s.comments).toBe(6);
+    expect(s.topWords[0]).toEqual(['cat', 4]);
     expect(s.emoji).toEqual([['😭', 2], ['👩‍👩‍👧', 1]]);
-    expect(s.phrase).toEqual(['wait what', 2]);
+    expect(s.phrase).toEqual(['wait what', 3]);
   });
   it('ranks up to five rewatched videos, most watched first', () => {
     const seen = (id: string, count: number) => Array.from({ length: count }, (_, i) => ({ t: at(2, 1, 1, i), id }));
@@ -47,6 +47,15 @@ describe('summarise', () => {
     expect(s.repeats.slice(0, 3)).toEqual([['a', 5], ['b', 3], ['c', 2]]);
     expect(s.again).toEqual(['a', 5]);
   });
+  it('passes on no comment or search that the story leaves out', () => {
+    const say = (text: string, m: number) => ({ t: at(m, 1), text }), look = (term: string, m: number) => ({ t: at(m, 1), term });
+    const s = summarise({ ...empty, comments: [say('FIRST-MARKER', 1), say(`${'long '.repeat(60)}TAIL-MARKER`, 2)],
+      searches: [...['a', 'b', 'c', 'd', 'e'].flatMap((x) => [look(x, 2), look(x, 3)]), look('SEARCH-MARKER', 7), look(`f${'g'.repeat(60)}`, 8), look(`f${'g'.repeat(60)}`, 8), look(`f${'g'.repeat(60)}`, 8)] }, 2026);
+    const sent = JSON.stringify({ ...s, topWords: [] }).toLowerCase();
+    for (const marker of ['first-marker', 'tail-marker', 'search-marker']) expect(sent).not.toContain(marker);
+    expect(s.longest).toMatchObject({ length: 311 });
+    expect(s.topSearches[0]![0]).toHaveLength(45);
+  });
   it('merges searches and share methods that mean the same thing', () => {
     const s = summarise({ ...empty, searches: [{ t: at(1, 1), term: ' Cat  Videos' }, { t: at(1, 2), term: 'cat videos' }], shares: [{ t: at(1, 1), method: 'chat_merge' }, { t: at(1, 1), method: 'some_new_app' }] }, 2026);
     expect(s.topSearches).toEqual([['cat videos', 2]]);
@@ -54,7 +63,6 @@ describe('summarise', () => {
   });
   it('fills every story from the sample year', () => {
     const s = summarise(sampleYear(2026), 2026);
-    console.log(JSON.stringify({ ...s, longest: s.longest.length }));
     expect(s.months.reduce((a, b) => a + b)).toBe(s.total);
     expect(s.seasons.reduce((a, b) => a + b.videos, 0)).toBe(s.total);
     expect(s.topSearches).toHaveLength(5);

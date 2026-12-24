@@ -45,6 +45,9 @@ describe('text exports', () => {
     expect(activity.searches[0]!.term).toBe('soup');
     expect(JSON.stringify(activity)).not.toContain('PRIVATE-MARKER');
   });
+  it('isn’t confused by odd file names', async () => {
+    for (const name of ['constructor', '__proto__', 'toString.txt']) expect((await readExport([zip({ ...files, [`TikTok/${name}`]: `Date: ${D} UTC\n` })])).activity.watch).toHaveLength(2);
+  });
   it('reads loose files', async () => {
     expect((await readExport([file('Watch History.txt', files['TikTok/Activity/Watch History.txt'])])).activity.watch).toHaveLength(2);
   });

@@ -45,8 +45,6 @@ const SEASONS = ['January to March', 'April to June', 'July to September', 'Octo
 const PARTS = ['Morning', 'Afternoon', 'Evening', 'After midnight'];
 const partOf = (h: number) => (h < 5 ? 3 : h < 12 ? 0 : h < 18 ? 1 : 2);
 
-const cut = (text: string, max: number) => { const c = [...text]; return c.length > max ? `${c.slice(0, max).join('').trimEnd()}…` : text; };
-const short = (list: Ranked, max: number): Ranked => list.map(([k, v]) => [cut(k, max), v]);
 
 let seed = 0;
 const look = (theme: ThemeName, field: Field, top: number, bottom: number, charms: Placed[] = []): Look => ({ theme, field, top, bottom, seed: (seed = (seed * 1.7 + 0.37) % 5), charms });
@@ -97,14 +95,14 @@ export function makeStories(s: Stats, sample: boolean): Story[] {
 
   if (s.comments) out.push(
     { id: 'spoke', layout: 'object', look: look('mint', 'arcs', 0.75, 0.75, one('bubble')), title: 'And you had things to say', text: `**${n.format(s.comments)}** comments. **${n.format(s.words)}** words.`, how: 'Your comments from this year, and every word in them. They are counted on this device and never sent anywhere.' },
-    s.topWords.length > 2 && { id: 'words', layout: 'sheet', look: look('mint', 'swirl', 0.6, 0.2), small: 'Your favourite words', list: short(s.topWords, 20), how: 'Words of three letters or more, without fillers like “the” and “this”.' },
+    s.topWords.length > 2 && { id: 'words', layout: 'sheet', look: look('mint', 'swirl', 0.6, 0.2), small: 'Your favourite words', list: s.topWords, how: 'Words of three letters or more, without fillers like “the” and “this”.' },
     s.emoji.length > 0 && { id: 'emoji', layout: 'middle', look: look('mint', 'plumes', 0.5, 0.85), small: 'One emoji did all the work', emoji: s.emoji.map((e) => e[0]), title: `${n.format(s.emoji[0]![1])} times`, text: s.emoji[1] && `**${s.emoji[1][0]}** came second with ${n.format(s.emoji[1][1])}.`, how: 'Every emoji in your comments. Skin tones and family emoji each count as their own.' },
-    s.phrase && s.phrase[1] > 2 && { id: 'phrase', layout: 'middle', look: look('mint', 'folds', 0.8, 0.6), small: 'You said this a lot', comment: { text: cut(s.phrase[0], 180) }, title: `${n.format(s.phrase[1])} times`, how: 'Comments that match exactly, ignoring capitals and extra spaces.' },
-    s.longest.length > 60 && { id: 'essay', layout: 'middle', look: look('mint', 'liquid', 0.6, 0.6), small: 'And then there was this essay', comment: { text: cut(s.longest, 180) }, text: `**${s.longest.length}** characters. You meant every one.`, how: 'Your longest comment this year.' },
+    s.phrase && { id: 'phrase', layout: 'middle', look: look('mint', 'folds', 0.8, 0.6), small: 'You said this a lot', comment: { text: s.phrase[0] }, title: `${n.format(s.phrase[1])} times`, how: 'Comments that match exactly, ignoring capitals and extra spaces.' },
+    s.longest && { id: 'essay', layout: 'middle', look: look('mint', 'liquid', 0.6, 0.6), small: 'And then there was this essay', comment: { text: s.longest.text }, text: `**${n.format(s.longest.length)}** characters. You meant every one.`, how: 'Your longest comment this year.' },
   );
   if (s.searches) out.push(
     { id: 'searched', layout: 'object', look: look('classic', 'glow', 0.9, 0.6, one('loupe')), small: 'You went looking', title: `${n.format(s.searches)} searches`, text: 'Some of them at very odd hours.', how: 'Every line in your search history this year.' },
-    { id: 'searches', layout: 'sheet', look: look('classic', 'folds', 0.9, 0.25), small: 'What you kept looking for', list: short(s.topSearches, 44), cover: true, how: 'Searches that match, ignoring capitals and extra spaces. They stay covered until you tap, and they’re never put on the summary card.' },
+    { id: 'searches', layout: 'sheet', look: look('classic', 'folds', 0.9, 0.25), small: 'What you kept looking for', list: s.topSearches, cover: true, how: 'Searches that match, ignoring capitals and extra spaces. They stay covered until you tap, and they’re never put on the summary card.' },
   );
   out.push(
     s.shares > 0 && { id: 'shares', layout: 'object', look: look('sun', 'rays', 1, 1, one('plane')), small: 'You couldn’t keep it to yourself', title: `${n.format(s.shares)} shares`, text: `**${n.format(s.methods[0]![1])}** went by ${s.methods[0]![0].toLowerCase()}.`, how: 'Every line in your share history. We never read who you sent things to.' },

@@ -21,7 +21,7 @@ const JSON_LISTS: [List, section: string, list: string][] = [
 const MAX_BYTES = 500e6, MAX_RATIO = 200, MAX_FILES = 5000, MAX_ROWS = 2e6;
 
 const base = (path: string) => path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1).toLowerCase();
-export const wanted = (name: string) => base(name) in TXT || /\.(zip|json|html?)$/i.test(name);
+export const wanted = (name: string) => Object.hasOwn(TXT, base(name)) || /\.(zip|json|html?)$/i.test(name);
 
 /** TikTok writes UTC, with or without saying so. */
 export function parseDate(text: unknown): number {
@@ -153,7 +153,7 @@ export async function readExport(files: File[]): Promise<{ activity: Activity; s
     else entries.push({ name: f.name, size: f.size, deflated: false, data: async () => f });
   }
   const json = entries.filter((e) => /\.json$/i.test(e.name)).sort((a, b) => Number(/user_data/i.test(b.name)) - Number(/user_data/i.test(a.name)) || b.size - a.size)[0];
-  const texts = entries.filter((e) => base(e.name) in TXT);
+  const texts = entries.filter((e) => Object.hasOwn(TXT, base(e.name)));
   if (!json && !texts.length) throw new ExportError(entries.some((e) => /\.html?$/i.test(e.name)) ? 'html' : 'unknown');
   try {
     if (json) await readJson(chunks(await json.data(), json.deflated), rows);

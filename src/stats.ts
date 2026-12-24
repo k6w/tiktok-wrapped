@@ -28,6 +28,9 @@ const COMMON = new Set(('the and you for that this with are was but not have has
 const words = (text: string) => text.toLowerCase().replace(/https?:\/\/\S+|@\S+/g, ' ').match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu) ?? [];
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const emoji = (text: string) => [...graphemes.segment(text)].map((s) => s.segment).filter((s) => /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/u.test(s));
+// Texts are cut here, in the worker, so the page never holds more of them than the story shows.
+const cut = (text: string, max: number) => { const c = [...text]; return c.length > max ? `${c.slice(0, max).join('').trimEnd()}…` : text; };
+const short = (list: Ranked, max: number): Ranked => list.map(([k, v]) => [cut(k, max), v]);
 const tidy = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 
 const METHODS: Record<string, string> = { chat_merge: 'Direct message', chat_head: 'Direct message', copy: 'Copied link', sms: 'Text message', whatsapp: 'WhatsApp', instagram: 'Instagram', instagram_story: 'Instagram story', snapchat: 'Snapchat', email: 'Email' };
@@ -77,6 +80,7 @@ export function summarise(all: Activity, year: number) {
   // likes can go back further than watch history, so rates only use the days both cover
   const seen = (t: number) => watch.length > 0 && t >= dayKey(watch[0]!.t) && t <= watch.at(-1)!.t + DAY;
   const said = comments.map((c) => c.text).filter((t) => t && t !== 'N/A');
+  const longest = said.reduce((a, b) => (b.length > a.length ? b : a), '');
   const allWords = said.flatMap(words);
   const total = watch.length, covered = total ? Math.round((dayKey(watch.at(-1)!.t) - dayKey(watch[0]!.t)) / DAY) + 1 : 0;
   const big = [...days].reduce((a, b) => (b[1] > a[1] ? b : a), [0, 0]);
@@ -86,7 +90,6 @@ export function summarise(all: Activity, year: number) {
     for (const w of watch) if (inSeason(w.t)) seen[new Date(w.t).getHours()]!++;
     return {
       videos: seen.reduce((a, b) => a + b, 0), hour: best(seen), likes: likes.filter(inSeason).length,
-      search: top(tally(searches.filter((s) => inSeason(s.t)).map((s) => tidy(s.term))), 1)[0]?.[0],
     };
   };
 
@@ -101,12 +104,11 @@ export function summarise(all: Activity, year: number) {
     again: repeats[0], repeats,
     likes: likes.length, likesSeen: likes.filter(seen).length, commentsSeen: comments.filter((c) => seen(c.t)).length, sharesSeen: shares.filter((c) => seen(c.t)).length, saves: saves.length, reposts: reposts.length,
     comments: comments.length, words: allWords.length,
-    topWords: top(tally(allWords.filter((w) => w.length > 2 && !COMMON.has(w))), 5),
+    topWords: short(top(tally(allWords.filter((w) => w.length > 2 && !COMMON.has(w))), 5), 20),
     emoji: top(tally(said.flatMap(emoji)), 5),
-    phrase: top(tally(said.map(tidy)), 1)[0],
-    firstComment: comments.find((c) => c.text && c.text !== 'N/A'),
-    longest: said.reduce((a, b) => (b.length > a.length ? b : a), ''),
-    searches: searches.length, topSearches: top(tally(searches.map((s) => tidy(s.term))), 5),
+    phrase: short(top(tally(said.map(tidy)), 1).filter((p) => p[1] > 2), 180)[0],
+    longest: longest.length > 60 ? { text: cut(longest, 180), length: longest.length } : undefined,
+    searches: searches.length, topSearches: short(top(tally(searches.map((s) => tidy(s.term))), 5), 44),
     shares: shares.length, methods: top(tally(shares.map((s) => methodName(s.method))), 5),
     seasons: [0, 1, 2, 3].map(season),
   };
