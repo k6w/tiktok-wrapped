@@ -35,7 +35,7 @@
   let choice = $state(-1);
   let shown = $state(false);
   let real = $state(true); // show the videos themselves, from TikTok
-  let film = $state<Record<string, 'on' | 'gone'>>({}); // what TikTok's player said, per video
+  let film = $state<Record<string, 'on' | 'silent' | `refused${string}`>>({}); // what TikTok's player said, per video
   let filming = $state(false);
   let hearts = $state<{ id: number; x: number; y: number; turn: number }[]>([]);
   $effect(() => sound.mute(muted || filming)); // the music makes room for a video
@@ -220,18 +220,21 @@
     stage?.paint(el, Number(id.slice(-6)) / 1e6 * 10 + 0.3, theme);
   };
   const TIKTOK = 'https://www.tiktok.com';
-  const playable = (id: string) => own && real && /^\d{15,20}$/.test(id) && film[id] !== 'gone';
+  const playable = (id: string) => own && real && /^\d{15,20}$/.test(id) && !film[id]?.startsWith('refused');
   /** Listens to TikTok's player. The frame stays invisible until the player answers. */
   const player = (id: string) => (el: HTMLIFrameElement) => {
     const hear = (e: MessageEvent) => {
       if (e.source !== el.contentWindow || e.origin !== TIKTOK) return;
       clearTimeout(timer);
       const { type, value } = (e.data ?? {}) as { type?: string; value?: unknown };
-      if (type === 'onPlayerError') film[id] = 'gone';
-      else if (film[id] !== 'gone') film[id] = 'on';
+      if (type === 'onPlayerReady') ready = true;
+      // once it has played, the player shows its own errors
+      if (type === 'onPlayerError' && !ready) film[id] = `refused ${(value as { errorCode?: number } | undefined)?.errorCode ?? ''}`;
+      else if (!film[id]?.startsWith('refused')) film[id] = 'on';
       if (type === 'onStateChange') filming = value === 1 || value === 3;
     };
-    const timer = setTimeout(() => (film[id] = 'gone'), 15_000);
+    let ready = false;
+    const timer = setTimeout(() => (film[id] = 'silent'), 8000); // it may still answer later
     addEventListener('message', hear);
     return () => { clearTimeout(timer); removeEventListener('message', hear); };
   };
@@ -263,7 +266,10 @@
           <div class="videos">
             <div class="video">
               {#if stage}<canvas width="270" height="480" {@attach art(s.video, s.look.theme)}></canvas>{/if}
-              <p data-skip>{!own ? 'Your real video plays here' : playable(s.video) ? 'Getting it from TikTok…' : real ? 'We couldn’t load this one. It may be deleted or private.' : 'Real videos are off'}</p>
+              <div class="note" data-skip>
+                <p>{!own ? 'Your real video plays here' : !real ? 'Real videos are off' : film[s.video] === 'silent' ? 'TikTok’s player didn’t load. An ad blocker may be stopping it.' : playable(s.video) ? 'Getting it from TikTok…' : `TikTok won’t play this one here${film[s.video] ? ` (code${film[s.video]!.slice(7)})` : ''}.`}</p>
+                {#if own && real && /^\d+$/.test(s.video) && film[s.video] !== 'on' && film[s.video]}<a href={`${TIKTOK}/@_/video/${s.video}`} target="_blank" rel="noreferrer">Open on TikTok</a>{/if}
+              </div>
               {#if playable(s.video) && mode === 'story' && (i === post || i === post + 1)}
                 <iframe class={{ on: film[s.video] === 'on' }} title="The video on TikTok" src={`${TIKTOK}/player/v1/${s.video}?rel=0&description=0&music_info=0&native_context_menu=0`}
                   sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="no-referrer" {@attach player(s.video)}></iframe>

@@ -71,7 +71,7 @@ You can check this yourself: load the page, turn off your internet, then open yo
 TikTok's export lists when a video was shown, but not for how long, who made it or what it was called. So:
 
 - Hours are an estimated range, worked out from the gaps between videos.
-- The export has links but no videos, so real ones play in TikTok's own player. Deleted and private videos can't. Saved pictures use art drawn from the video's ID instead.
+- The export has links but no videos, so real ones play in TikTok's own player. Some can't be played outside TikTok, so those get an "Open on TikTok" button. Saved pictures use art drawn from the video's ID instead.
 - There are no top creators or sounds. Looking them up would tell TikTok what you watched.
 - Watch history often goes back only a few months. The story says so when yours starts late.
 

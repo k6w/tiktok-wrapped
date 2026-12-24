@@ -54,7 +54,8 @@ section { position: absolute; inset: 0; padding: 0 7.5cqw; display: flex; flex-d
 .videos { display: grid; place-items: center; margin-bottom: 3.4cqh; }
 .video { position: relative; width: min(50cqw, 23.5cqh); aspect-ratio: 9 / 16; border-radius: 3cqw; overflow: hidden; background: #000; }
 .video canvas { width: 100%; height: 100%; display: block; border-radius: 3cqw; }
-.video p { position: absolute; inset: auto 0 0; padding: 12cqw 4cqw 4cqw; font-size: 3.5cqw; font-weight: 700; line-height: 1.3; text-wrap: balance; background: linear-gradient(transparent, rgb(0 0 0 / 0.75) 50%); }
+.note { position: absolute; inset: auto 0 0; padding: 12cqw 4cqw 4cqw; font-size: 3.5cqw; font-weight: 700; line-height: 1.3; text-wrap: balance; background: linear-gradient(transparent, rgb(0 0 0 / 0.75) 50%); }
+.note a { display: grid; place-items: center; min-height: 44px; margin-top: 2.4cqw; border-radius: 99px; background: #fff; color: #111; text-decoration: none; pointer-events: auto; }
 /* TikTok's player is made for bigger boxes, so it's drawn larger and shrunk to fit. */
 .video iframe { position: absolute; left: 0; top: 0; width: 160%; height: 160%; border: 0; scale: 0.625; transform-origin: 0 0; opacity: 0; transition: opacity 400ms; }
 .video iframe.on { opacity: 1; pointer-events: auto; }
