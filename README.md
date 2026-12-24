@@ -54,7 +54,7 @@ Open the address it prints. You can try the whole story with made-up data before
 - **There's no server to upload to.** The whole app is static files.
 - **The page cuts itself off first.** Before the file button works, the page tells the browser to block its background connections (TikTok's video player is the one exception, see below), then makes a test request to confirm it was blocked. If the test fails, the button stays off.
 - **The file is read in a separate worker** that is served with a rule forbidding every request.
-- **You choose whether TikTok's player loads.** Your first video and your most rewatched one play from TikTok, so TikTok sees those two video IDs and your IP address, and may set cookies. Untick "Show my real videos" before you start, and nothing is requested at all.
+- **You choose whether TikTok's player loads.** Your first video and your most rewatched one play from TikTok, so TikTok sees those video IDs and your IP address, and may set cookies. If it won't play your most rewatched video, the page tries the next ones, so TikTok can see up to six IDs. Untick "Show my real videos" before you start, and nothing is requested at all.
 - **Only results come back.** The page gets counts, plus the few words, searches and comments the story shows. Closing or reloading the tab clears them. Nothing is saved in cookies or browser storage.
 
 You can check this yourself: load the page, turn off your internet, then open your file.

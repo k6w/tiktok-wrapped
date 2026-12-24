@@ -220,7 +220,13 @@
     stage?.paint(el, Number(id.slice(-6)) / 1e6 * 10 + 0.3, theme);
   };
   const TIKTOK = 'https://www.tiktok.com';
-  const playable = (id: string) => own && real && /^\d{15,20}$/.test(id) && !film[id]?.startsWith('refused');
+  const playable = (id: string) => own && real && /^\d{15,20}$/.test(id) && !refused(id);
+  const refused = (id: string) => film[id]?.startsWith('refused');
+  /** The story as it is, or with its next video when TikTok won't play the first. */
+  const withSpare = (s: (typeof stories)[number]) => {
+    const spare = own && real && s.video && refused(s.video) ? s.spares?.find((x) => !refused(x.video)) : undefined;
+    return spare ? { ...s, ...spare } : s;
+  };
   /** Listens to TikTok's player. The frame stays invisible until the player answers. */
   const player = (id: string) => (el: HTMLIFrameElement) => {
     const hear = (e: MessageEvent) => {
@@ -230,7 +236,7 @@
       if (type === 'onPlayerReady') ready = true;
       // once it has played, the player shows its own errors
       if (type === 'onPlayerError' && !ready) film[id] = `refused ${(value as { errorCode?: number } | undefined)?.errorCode ?? ''}`;
-      else if (!film[id]?.startsWith('refused')) film[id] = 'on';
+      else if (!refused(id)) film[id] = 'on';
       if (type === 'onStateChange') filming = value === 1 || value === 3;
     };
     let ready = false;
@@ -260,7 +266,7 @@
 
   {#key run}
   <main inert={mode !== 'story'} class={{ away: mode !== 'story' }}>
-    {#each stories as s, i (s.id)}
+    {#each stories.map(withSpare) as s, i (s.id)}
       <section bind:this={layers[i]} class={[s.layout, { on: i === post && mode === 'story' }]} inert={i !== post} style:--a={THEMES[s.look.theme][1]} style:--b={THEMES[s.look.theme][2]}>
         {#if s.video}
           <div class="videos">
@@ -271,8 +277,8 @@
                 {#if own && real && /^\d+$/.test(s.video) && film[s.video] !== 'on' && film[s.video]}<a href={`${TIKTOK}/@_/video/${s.video}`} target="_blank" rel="noreferrer">Open on TikTok</a>{/if}
               </div>
               {#if playable(s.video) && mode === 'story' && (i === post || i === post + 1)}
-                <iframe class={{ on: film[s.video] === 'on' }} title="The video on TikTok" src={`${TIKTOK}/player/v1/${s.video}?rel=0&description=0&music_info=0&native_context_menu=0`}
-                  sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="no-referrer" {@attach player(s.video)}></iframe>
+                {#key s.video}<iframe class={{ on: film[s.video] === 'on' }} title="The video on TikTok" src={`${TIKTOK}/player/v1/${s.video}?rel=0&description=0&music_info=0&native_context_menu=0`}
+                  sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="no-referrer" {@attach player(s.video)}></iframe>{/key}
               {/if}
             </div>
           </div>
@@ -349,7 +355,7 @@
         {:else}{#each years as y}<button class="pill" onclick={() => play(y)}>{y.year}: {n.format(y.total)} videos</button>{/each}{/if}
         <button class="plain" onclick={startOver}>Pick another file</button>
       </div>
-      <label class="ask"><input type="checkbox" bind:checked={real} /><span>Show my real videos. Up to two play from TikTok, so TikTok will see which ones.</span></label>
+      <label class="ask"><input type="checkbox" bind:checked={real} /><span>Show my real videos. They play from TikTok, so TikTok will see which ones (six at most).</span></label>
     {:else if mode === 'reading'}
       <h1>Counting your swipes…</h1>
       <p class="text">Big files can take up to a minute.</p>

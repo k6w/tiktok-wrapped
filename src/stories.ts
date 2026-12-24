@@ -22,6 +22,8 @@ export interface Story {
   cover?: boolean;
   /** The ID of a video from the export. */
   video?: string;
+  /** What to show instead, in order, when TikTok won't play that video. */
+  spares?: { video: string; small: string; title: string }[];
   chart?: { values: readonly number[]; labels: string[]; hot: number; round?: boolean };
   grid?: [label: string, value: string][];
   comment?: { text: string; likes?: string };
@@ -88,7 +90,7 @@ export function makeStories(s: Stats, sample: boolean): Story[] {
     s.streak.days > 2 && { id: 'streak', layout: 'object', look: look('dusk', 'glow', 0.9, 0.7, one('flame')), small: 'You never missed a day for', title: `${s.streak.days} days`, text: `From **${date(s.streak.from)}** to **${date(s.streak.to)}**.`, how: 'The longest run of calendar days with at least one video. Gaps in the export would break it.' },
     { id: 'months', layout: 'sheet', look: look('dusk', 'liquid', 0.9, 0.25), small: 'Your top months', list: rankMonths, text: `**${MONTHS[month]}** won. ${DAYS[day]} was your day of the week.`, how: 'Videos started per month, and per day of the week, in this device’s time zone.' },
 
-    s.again && s.again[1] > 2 && { id: 'again', layout: 'picture', look: look('rose', 'swirl', 0.95, 0.3), video: s.again[0], small: 'The one you couldn’t leave alone', title: `You saw it ${times(s.again[1])}`, text: 'Some videos just get you.', how: 'The video ID that appears most often in your watch history. Loops don’t count, only separate starts.' },
+    s.again && s.again[1] > 2 && { id: 'again', layout: 'picture', look: look('rose', 'swirl', 0.95, 0.3), video: s.again[0], spares: s.repeats.slice(1).filter(([id, c]) => c > 2 && /^\d{15,20}$/.test(id)).map(([video, c]) => ({ video, small: 'One you couldn’t leave alone', title: `You saw it ${times(c)}` })), small: 'The one you couldn’t leave alone', title: `You saw it ${times(s.again[1])}`, text: 'Some videos just get you.', how: 'The video ID that appears most often in your watch history. Loops don’t count, only separate starts. If TikTok won’t play that one, this shows the next of your top five that it will play.' },
     s.likes > 0 && { id: 'likes', layout: 'object', look: look('rose', 'glow', 0.9, 0.9, one('heart')), small: 'You gave away', title: `${n.format(s.likes)} hearts`, text: `${s.likesSeen && s.total >= s.likesSeen * 1.5 ? `One for every **${Math.round(s.total / s.likesSeen)}** videos. ` : ''}Double-tap to give one more.`, how: 'Every line in your like list this year. The “one for every” figure only uses days your watch history covers.' },
     s.saves > 0 && { id: 'saves', layout: 'object', look: look('rose', 'glow', 0.6, 0.9, one('bookmark')), small: 'Saved for later', title: `${n.format(s.saves)} videos`, text: 'Later is coming. Any day now.', how: 'Every line in your list of favourite videos this year.' },
   );

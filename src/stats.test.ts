@@ -40,6 +40,13 @@ describe('summarise', () => {
     expect(s.emoji).toEqual([['😭', 2], ['👩‍👩‍👧', 1]]);
     expect(s.phrase).toEqual(['wait what', 2]);
   });
+  it('ranks up to five rewatched videos, most watched first', () => {
+    const seen = (id: string, count: number) => Array.from({ length: count }, (_, i) => ({ t: at(2, 1, 1, i), id }));
+    const s = summarise({ ...empty, watch: [...seen('b', 3), ...seen('a', 5), ...seen('c', 2), ...seen('d', 1), ...seen('e', 1), ...seen('f', 1)] }, 2026);
+    expect(s.repeats).toHaveLength(5);
+    expect(s.repeats.slice(0, 3)).toEqual([['a', 5], ['b', 3], ['c', 2]]);
+    expect(s.again).toEqual(['a', 5]);
+  });
   it('merges searches and share methods that mean the same thing', () => {
     const s = summarise({ ...empty, searches: [{ t: at(1, 1), term: ' Cat  Videos' }, { t: at(1, 2), term: 'cat videos' }], shares: [{ t: at(1, 1), method: 'chat_merge' }, { t: at(1, 1), method: 'some_new_app' }] }, 2026);
     expect(s.topSearches).toEqual([['cat videos', 2]]);

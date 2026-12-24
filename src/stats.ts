@@ -90,6 +90,7 @@ export function summarise(all: Activity, year: number) {
     };
   };
 
+  const repeats = top(tally(watch.map((w) => w.id)), 5);
   return {
     year, total, covered, first: watch[0], last: watch.at(-1)?.t ?? 0, perDay: Math.round(total / Math.max(1, covered)),
     hoursLow: low / 36e5, hoursHigh: high / 36e5,
@@ -97,7 +98,7 @@ export function summarise(all: Activity, year: number) {
     night: hours.slice(0, 5).reduce((a, b) => a + b, 0) / Math.max(1, total),
     bigDay: { t: big[0], count: big[1] }, session, latest, streak,
     quick: quick / Math.max(1, gaps),
-    again: top(tally(watch.map((w) => w.id)), 1)[0],
+    again: repeats[0], repeats,
     likes: likes.length, likesSeen: likes.filter(seen).length, commentsSeen: comments.filter((c) => seen(c.t)).length, sharesSeen: shares.filter((c) => seen(c.t)).length, saves: saves.length, reposts: reposts.length,
     comments: comments.length, words: allWords.length,
     topWords: top(tally(allWords.filter((w) => w.length > 2 && !COMMON.has(w))), 5),
