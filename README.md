@@ -52,8 +52,9 @@ Open the address it prints. You can try the whole story with made-up data before
 ## How your data stays yours
 
 - **There's no server to upload to.** The whole app is static files.
-- **The page cuts itself off first.** Before the file button works, the page tells the browser to block its background connections, then makes a test request to confirm it was blocked. If the test fails, the button stays off.
+- **The page cuts itself off first.** Before the file button works, the page tells the browser to block its background connections (TikTok's video player is the one exception, see below), then makes a test request to confirm it was blocked. If the test fails, the button stays off.
 - **The file is read in a separate worker** that is served with a rule forbidding every request.
+- **You choose whether TikTok's player loads.** Your first video and your most rewatched one play from TikTok, so TikTok sees those two video IDs and your IP address, and may set cookies. Untick "Show my real videos" before you start, and nothing is requested at all.
 - **Only results come back.** The page gets counts, plus the few words, searches and comments the story shows. Closing or reloading the tab clears them. Nothing is saved in cookies or browser storage.
 
 You can check this yourself: load the page, turn off your internet, then open your file.
@@ -70,7 +71,7 @@ You can check this yourself: load the page, turn off your internet, then open yo
 TikTok's export lists when a video was shown, but not for how long, who made it or what it was called. So:
 
 - Hours are an estimated range, worked out from the gaps between videos.
-- Video covers are art drawn from the video's ID, not real thumbnails.
+- The export has links but no videos, so real ones play in TikTok's own player. Deleted and private videos can't. Saved pictures use art drawn from the video's ID instead.
 - There are no top creators or sounds. Looking them up would tell TikTok what you watched.
 - Watch history often goes back only a few months. The story says so when yours starts late.
 

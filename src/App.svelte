@@ -34,7 +34,11 @@
   let busy = $state('');
   let choice = $state(-1);
   let shown = $state(false);
+  let real = $state(true); // show the videos themselves, from TikTok
+  let film = $state<Record<string, 'on' | 'gone'>>({}); // what TikTok's player said, per video
+  let filming = $state(false);
   let hearts = $state<{ id: number; x: number; y: number; turn: number }[]>([]);
+  $effect(() => sound.mute(muted || filming)); // the music makes room for a video
   const layers: HTMLElement[] = [];
   let calm = false;
   const story = $derived(stories[post]!);
@@ -114,6 +118,7 @@
     own = !!year;
     stories = year ? makeStories(year, false) : sample;
     run++;
+    film = {};
     post = 0;
     stage?.show(stories.map((x) => x.look));
     sound.play(stories[0]!.song, stories[0]!.level);
@@ -129,6 +134,7 @@
     if (stage) stage.target = to;
     if (to === post) return;
     post = to;
+    filming = false;
     counted = status === 'failed' ? (stories[to]!.number ?? 0) : 0;
     choice = -1;
     shown = false;
@@ -213,6 +219,22 @@
   const art = (id: string, theme: ThemeName) => (el: HTMLCanvasElement) => {
     stage?.paint(el, Number(id.slice(-6)) / 1e6 * 10 + 0.3, theme);
   };
+  const TIKTOK = 'https://www.tiktok.com';
+  const playable = (id: string) => own && real && /^\d{15,20}$/.test(id) && film[id] !== 'gone';
+  /** Listens to TikTok's player. The frame stays invisible until the player answers. */
+  const player = (id: string) => (el: HTMLIFrameElement) => {
+    const hear = (e: MessageEvent) => {
+      if (e.source !== el.contentWindow || e.origin !== TIKTOK) return;
+      clearTimeout(timer);
+      const { type, value } = (e.data ?? {}) as { type?: string; value?: unknown };
+      if (type === 'onPlayerError') film[id] = 'gone';
+      else if (film[id] !== 'gone') film[id] = 'on';
+      if (type === 'onStateChange') filming = value === 1 || value === 3;
+    };
+    const timer = setTimeout(() => (film[id] = 'gone'), 15_000);
+    addEventListener('message', hear);
+    return () => { clearTimeout(timer); removeEventListener('message', hear); };
+  };
   const parts = (text: string) => text.split('**');
   const spoke = (i: number, total: number, value: number, max: number) => {
     const a = ((i + 0.5) / total) * Math.PI * 2, r = 23 + 27 * (value / Math.max(1, max));
@@ -237,11 +259,16 @@
   <main inert={mode !== 'story'} class={{ away: mode !== 'story' }}>
     {#each stories as s, i (s.id)}
       <section bind:this={layers[i]} class={[s.layout, { on: i === post && mode === 'story' }]} inert={i !== post} style:--a={THEMES[s.look.theme][1]} style:--b={THEMES[s.look.theme][2]}>
-        {#if s.videos}
-          <div class={['videos', { many: s.videos.length > 1 }]}>
-            {#each s.videos as id, v}
-              <div class="video">{#if stage}<canvas width="270" height="480" {@attach art(id, v ? (['rose', 'dusk'] as const)[v - 1]! : s.look.theme)}></canvas>{/if}<svg viewBox="0 0 24 24" class="play"><path fill="#fff" d="M7 4.5v15a1 1 0 0 0 1.5.9l12.5-7.5a1 1 0 0 0 0-1.8L8.5 3.6A1 1 0 0 0 7 4.5Z" /></svg></div>
-            {/each}
+        {#if s.video}
+          <div class="videos">
+            <div class="video">
+              {#if stage}<canvas width="270" height="480" {@attach art(s.video, s.look.theme)}></canvas>{/if}
+              <p data-skip>{!own ? 'Your real video plays here' : playable(s.video) ? 'Getting it from TikTok…' : real ? 'We couldn’t load this one. It may be deleted or private.' : 'Real videos are off'}</p>
+              {#if playable(s.video) && mode === 'story' && (i === post || i === post + 1)}
+                <iframe class={{ on: film[s.video] === 'on' }} title="The video on TikTok" src={`${TIKTOK}/player/v1/${s.video}?rel=0&description=0&music_info=0&native_context_menu=0`}
+                  sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="no-referrer" {@attach player(s.video)}></iframe>
+              {/if}
+            </div>
           </div>
         {/if}
         {#if s.small}<p class="small">{s.small}</p>{/if}
@@ -292,7 +319,7 @@
   <header>
     <button class="round" aria-label={post ? 'Back' : 'Back to the start'} onclick={() => (post ? go(post - 1) : startOver())}><Icon name="back" /></button>
     <span class="tag">{own ? 'Your data' : 'Sample data'}</span>
-    <button class="round" aria-label="Sound" aria-pressed={!muted} onclick={() => { sound.unlock(); muted = !muted; sound.mute(muted); }}><Icon name={muted ? 'muted' : 'sound'} /></button>
+    <button class="round" aria-label="Sound" aria-pressed={!muted} onclick={() => { sound.unlock(); muted = !muted; }}><Icon name={muted ? 'muted' : 'sound'} /></button>
   </header>
   <div class="bar"><i style:transform={`scaleX(${(post + 1) / stories.length})`}></i></div>
   <footer>
@@ -316,6 +343,7 @@
         {:else}{#each years as y}<button class="pill" onclick={() => play(y)}>{y.year}: {n.format(y.total)} videos</button>{/each}{/if}
         <button class="plain" onclick={startOver}>Pick another file</button>
       </div>
+      <label class="ask"><input type="checkbox" bind:checked={real} /><span>Show my real videos. Up to two play from TikTok, so TikTok will see which ones.</span></label>
     {:else if mode === 'reading'}
       <h1>Counting your swipes…</h1>
       <p class="text">Big files can take up to a minute.</p>

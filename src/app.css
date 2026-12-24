@@ -52,12 +52,12 @@ section { position: absolute; inset: 0; padding: 0 7.5cqw; display: flex; flex-d
 .comment .who { font-size: 3.3cqw; font-weight: 600; opacity: 0.75; }
 
 .videos { display: grid; place-items: center; margin-bottom: 3.4cqh; }
-.video { position: relative; width: 42cqw; aspect-ratio: 9 / 16; border-radius: 3cqw; overflow: hidden; background: #000; }
+.video { position: relative; width: min(50cqw, 23.5cqh); aspect-ratio: 9 / 16; border-radius: 3cqw; overflow: hidden; background: #000; }
 .video canvas { width: 100%; height: 100%; display: block; border-radius: 3cqw; }
-.play { position: absolute; left: 4%; bottom: 3%; width: 17%; }
-.many { grid-template-columns: repeat(3, 23cqw); gap: 2.4cqw; margin-bottom: 2.4cqh; }
-.many .video { width: 23cqw; }
-.many .video:nth-child(2) { translate: 0 1.6cqh; }
+.video p { position: absolute; inset: auto 0 0; padding: 12cqw 4cqw 4cqw; font-size: 3.5cqw; font-weight: 700; line-height: 1.3; text-wrap: balance; background: linear-gradient(transparent, rgb(0 0 0 / 0.75) 50%); }
+/* TikTok's player is made for bigger boxes, so it's drawn larger and shrunk to fit. */
+.video iframe { position: absolute; left: 0; top: 0; width: 160%; height: 160%; border: 0; scale: 0.625; transform-origin: 0 0; opacity: 0; transition: opacity 400ms; }
+.video iframe.on { opacity: 1; pointer-events: auto; }
 
 .chart { width: 74cqw; margin-top: 1.6cqh; }
 .ranked { position: relative; width: 100%; margin-top: 1.6cqh; }
@@ -114,6 +114,8 @@ main.away section { visibility: hidden !important; }
 .legal { position: absolute; inset: auto 0 0; padding: 130px 20px max(18px, env(safe-area-inset-bottom)); font-size: 0.8125rem; font-weight: 600; background: linear-gradient(transparent, rgb(0 0 0 / 0.3) 35%, rgb(0 0 0 / 0.9) 85%); }
 .choices { display: grid; justify-items: center; gap: 4px; margin-top: min(3.4cqh, 32px); }
 .choices .pill { min-height: 56px; padding: 0 30px; font-size: 1.0625rem; display: grid; place-items: center; position: relative; }
+.ask { display: flex; gap: 12px; align-items: flex-start; max-width: 36ch; margin-top: 14px; text-align: left; font-weight: 500; line-height: 1.35; pointer-events: auto; cursor: pointer; }
+.ask input { flex: none; width: 22px; height: 22px; accent-color: #fff; }
 .pill.off { opacity: 0.55; }
 label.pill { cursor: pointer; pointer-events: auto; }
 label.pill input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }

@@ -20,7 +20,8 @@ export interface Story {
   list?: Ranked;
   /** Private things stay covered until you tap. */
   cover?: boolean;
-  videos?: string[];
+  /** The ID of a video from the export. */
+  video?: string;
   chart?: { values: readonly number[]; labels: string[]; hot: number; round?: boolean };
   grid?: [label: string, value: string][];
   comment?: { text: string; likes?: string };
@@ -66,7 +67,7 @@ export function makeStories(s: Stats, sample: boolean): Story[] {
   out.push(
     { id: 'hello', layout: 'middle', look: look('classic', 'plumes', 0.15, 0.95), title: `Your ${s.year}, one swipe at a time`, text: 'You did the scrolling. We did the counting.',
       how: `${sample ? 'These are made-up numbers. Go back to the start to open your own file.' : 'Every number comes from the file you opened, and is counted on this device.'} This is an open-source fan project, not made or endorsed by TikTok or Spotify.` },
-    { id: 'first', layout: 'picture', look: look('classic', 'arcs', 0.95, 0.35), videos: [s.first?.id ?? '0'], small: late ? 'Your file starts here' : `Your first video of ${s.year}`, title: `${date(s.first?.t ?? 0)}, ${clock(s.first?.t ?? 0)}`, text: s.first && new Date(s.first.t).getHours() < 3 && new Date(s.first.t).getDate() === 1 ? 'The year was minutes old. You were already here.' : 'And it began.',
+    { id: 'first', layout: 'picture', look: look('classic', 'arcs', 0.95, 0.35), video: s.first?.id ?? '0', small: late ? 'Your file starts here' : `Your first video of ${s.year}`, title: `${date(s.first?.t ?? 0)}, ${clock(s.first?.t ?? 0)}`, text: s.first && new Date(s.first.t).getHours() < 3 && new Date(s.first.t).getDate() === 1 ? 'The year was minutes old. You were already here.' : 'And it began.',
       how: 'The earliest line in your watch history this year. TikTok’s export has no pictures or titles, so the cover is art we generate from the video’s ID.' },
     { id: 'total', layout: 'middle', look: look('classic', 'folds', 0.8, 0.8), small: 'Then you kept going', number: s.total, title: 'videos crossed your screen', text: `About **${n.format(s.perDay)}** a day.`,
       how: `We count every line in your watch history once, then divide by the ${s.covered} days it covers${late ? '. TikTok often leaves out older history, so this isn’t your whole year' : ''}. Seeing a video twice counts as two.` },
@@ -87,7 +88,7 @@ export function makeStories(s: Stats, sample: boolean): Story[] {
     s.streak.days > 2 && { id: 'streak', layout: 'object', look: look('dusk', 'glow', 0.9, 0.7, one('flame')), small: 'You never missed a day for', title: `${s.streak.days} days`, text: `From **${date(s.streak.from)}** to **${date(s.streak.to)}**.`, how: 'The longest run of calendar days with at least one video. Gaps in the export would break it.' },
     { id: 'months', layout: 'sheet', look: look('dusk', 'liquid', 0.9, 0.25), small: 'Your top months', list: rankMonths, text: `**${MONTHS[month]}** won. ${DAYS[day]} was your day of the week.`, how: 'Videos started per month, and per day of the week, in this device’s time zone.' },
 
-    s.again && s.again[1] > 2 && { id: 'again', layout: 'picture', look: look('rose', 'swirl', 0.95, 0.3), videos: [s.again[0]], small: 'The one you couldn’t leave alone', title: `You saw it ${times(s.again[1])}`, text: 'Some videos just get you.', how: 'The video ID that appears most often in your watch history. Loops don’t count, only separate starts.' },
+    s.again && s.again[1] > 2 && { id: 'again', layout: 'picture', look: look('rose', 'swirl', 0.95, 0.3), video: s.again[0], small: 'The one you couldn’t leave alone', title: `You saw it ${times(s.again[1])}`, text: 'Some videos just get you.', how: 'The video ID that appears most often in your watch history. Loops don’t count, only separate starts.' },
     s.likes > 0 && { id: 'likes', layout: 'object', look: look('rose', 'glow', 0.9, 0.9, one('heart')), small: 'You gave away', title: `${n.format(s.likes)} hearts`, text: `${s.likesSeen && s.total >= s.likesSeen * 1.5 ? `One for every **${Math.round(s.total / s.likesSeen)}** videos. ` : ''}Double-tap to give one more.`, how: 'Every line in your like list this year. The “one for every” figure only uses days your watch history covers.' },
     s.saves > 0 && { id: 'saves', layout: 'object', look: look('rose', 'glow', 0.6, 0.9, one('bookmark')), small: 'Saved for later', title: `${n.format(s.saves)} videos`, text: 'Later is coming. Any day now.', how: 'Every line in your list of favourite videos this year.' },
   );
@@ -114,7 +115,7 @@ export function makeStories(s: Stats, sample: boolean): Story[] {
       { charm: 'heart', x: -0.6, y: 0.62, size: 0.56, tilt: 0.3 }, { charm: 'bolt', x: 0.62, y: 0.72, size: 0.52, tilt: -0.2 }, { charm: 'moon', x: 0.66, y: -0.5, size: 0.52, tilt: 0.2 },
       { charm: 'bubble', x: -0.58, y: -0.56, size: 0.54, tilt: -0.2 }, { charm: 'flame', x: 0.06, y: 0.5, size: 0.42 }]), title: 'All that makes you a certain kind of scroller', text: 'Ready to meet them?', how: 'Seven types, picked by fixed rules anyone can read in the code. No AI guesses.' },
     { id: 'type', layout: 'object', look: look('rose', 'glow', 1, 0.9, one(type.charm, 0, 1.1)), small: 'You are', title: type.name, text: type.why, how: `The rule for this type: ${type.rule}. Rules are checked in a fixed order and the first match wins.` },
-    { id: 'summary', layout: 'picture', look: look('classic', 'swirl', 0.72, 0.2), videos: [s.first?.id ?? '0', s.again?.[0] ?? '1', '3'], small: `Your ${s.year}`,
+    { id: 'summary', layout: 'sheet', look: look('classic', 'swirl', 0.72, 0.2), small: `Your ${s.year}`,
       grid: [['Videos', n.format(s.total)], ['Busiest hour', hourName(s.peak)], ['Longest streak', s.streak.days === 1 ? '1 day' : `${s.streak.days} days`], ['Hearts', n.format(s.likes)], ['Comments', n.format(s.comments)], ['Type', type.name.replace('The ', '')]],
       how: 'The picture is made on your device and nothing gets uploaded. This is an open-source fan project, not affiliated with TikTok or Spotify.' },
     { id: 'end', layout: 'middle', look: look('sun', 'liquid', 0.9, 0.9), title: `That was your ${s.year}`, text: 'Same time next year?', how: 'Made by an open-source fan project. Not affiliated with TikTok or Spotify.' },

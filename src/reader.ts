@@ -17,12 +17,12 @@ export function startReader(): Promise<void> {
   });
 }
 
-/** Tells the browser to refuse every background request from this page. This can't be undone without reloading. */
+/** Tells the browser to refuse every background request from this page, except TikTok's own player in a frame. This can't be undone without reloading. */
 export async function lockPage(): Promise<void> {
   if (import.meta.env.DEV) return; // the dev server needs its connection
   const lock = document.createElement('meta');
   lock.httpEquiv = 'Content-Security-Policy';
-  lock.content = "default-src 'none'; connect-src blob:; img-src blob: data:; media-src blob:; form-action 'none'; base-uri 'none'";
+  lock.content = "default-src 'none'; connect-src blob:; img-src blob: data:; media-src blob:; frame-src https://www.tiktok.com; form-action 'none'; base-uri 'none'";
   document.head.append(lock);
   // A failed request proves nothing when you're offline, so wait for the browser to say that it blocked one.
   const holds = await new Promise<boolean>((done) => {
