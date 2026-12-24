@@ -113,6 +113,7 @@ main.away section { visibility: hidden !important; }
 .wait .fan img { translate: 0 60%; rotate: 0deg; }
 @media (hover: hover) { .fan button:hover img { rotate: calc(var(--i) * 11deg); translate: calc(var(--i) * 40%) -2%; transition-delay: 0ms; } }
 .legal { position: absolute; inset: auto 0 0; padding: 130px 20px max(18px, env(safe-area-inset-bottom)); font-size: 0.8125rem; font-weight: 600; background: linear-gradient(transparent, rgb(0 0 0 / 0.3) 35%, rgb(0 0 0 / 0.9) 85%); }
+.legal button { font-weight: 700; text-decoration: underline; padding: 14px 8px; margin: -14px -4px; }
 .choices { display: grid; justify-items: center; gap: 4px; margin-top: min(3.4cqh, 32px); }
 .choices .pill { min-height: 56px; padding: 0 30px; font-size: 1.0625rem; display: grid; place-items: center; position: relative; }
 .ask { display: flex; gap: 12px; align-items: flex-start; max-width: 36ch; margin-top: 14px; text-align: left; font-weight: 500; line-height: 1.35; pointer-events: auto; cursor: pointer; }
@@ -149,6 +150,7 @@ section.on > :nth-child(n + 4) { transition-delay: 270ms; }
 dialog { position: fixed; inset: auto 0 0; width: 100%; max-width: 540px; margin: 0 auto; border: 0; border-radius: 20px 20px 0 0; background: #232326; color: #fff; }
 dialog[open] { animation: rise 420ms var(--ease-out); }
 dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+dialog { max-height: 88dvh; overflow-y: auto; }
 dialog .sheet { padding: 24px 24px max(36px, env(safe-area-inset-bottom)); display: grid; gap: 14px; }
 dialog h2 { font-size: 1.125rem; font-weight: 800; font-stretch: 125%; }
 dialog p { font-size: 1.0625rem; text-wrap: pretty; }

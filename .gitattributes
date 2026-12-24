@@ -1,0 +1,2 @@
+# Same line endings everywhere, so a build gives the same checksums on every computer
+* text=auto eol=lf

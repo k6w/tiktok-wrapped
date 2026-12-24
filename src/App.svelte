@@ -25,7 +25,7 @@
   const n = new Intl.NumberFormat('en');
   const sound = new Sound();
 
-  let canvas: HTMLCanvasElement, frame: HTMLElement, sheet: HTMLDialogElement, guide: HTMLDialogElement;
+  let canvas: HTMLCanvasElement, frame: HTMLElement, sheet: HTMLDialogElement, guide: HTMLDialogElement, privacy: HTMLDialogElement;
   let stage = $state.raw<Stage>();
   let status = $state<'loading' | 'ready' | 'failed'>('loading');
   let post = $state(0);
@@ -379,7 +379,7 @@
         {#each [0, 4, 1, 3, 2] as c, n}<img src={`/cards/${CARDS[c]}.webp`} alt="" width="360" height="640" style:--i={c - 2} style:--n={n} draggable="false" />{/each}
       </button>
     </div>
-    <p class="legal">Open source. Not affiliated with TikTok or Spotify.</p>
+    <p class="legal">Open source. Not affiliated with TikTok or Spotify. <button onclick={() => privacy.showModal()}>Privacy</button></p>
   </div>
 
   {#each hearts as h (h.id)}
@@ -408,6 +408,19 @@
         <li>Save the ZIP and pick it here. You don’t need to unpack it.</li>
       </ol>
       <p>Your file also holds private messages, so don’t send it to anyone.</p>
+    </div>
+  </dialog>
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (Esc already closes it) -->
+  <dialog bind:this={privacy} aria-labelledby="private" onclick={(e) => e.target === privacy && privacy.close()}>
+    <div class="sheet">
+      <h2 id="private">Privacy</h2>
+      <button class="round x" aria-label="Close" onclick={() => privacy.close()}><Icon name="close" /></button>
+      <p><b>Your file</b> is read on this device. It’s never uploaded, and we never see it or your numbers. Closing or reloading the page clears them.</p>
+      <p><b>We don’t use</b> cookies, accounts, ads or visitor tracking.</p>
+      <p><b>TikTok’s player</b> loads only if “Show my real videos” is ticked when you start your own story. TikTok then gets your IP address, details about your browser and the videos it’s asked to play, six at most. It may set its own cookies. TikTok’s privacy policy covers that part.</p>
+      <p><b>Cloudflare</b> hosts wrapped.drwn.net. Like any host, it handles your IP address and browser details to send you the page and keep the site safe. Your browser may also tell Cloudflare when a connection to the site fails.</p>
+      <p><b>Pictures you save or share</b> go only where you send them.</p>
+      <p>Questions? Open an issue at github.com/k6w/tiktok-wrapped. Never attach your export. Last updated December 24, 2026.</p>
     </div>
   </dialog>
 </div>

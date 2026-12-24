@@ -59,6 +59,17 @@ Open the address it prints. You can try the whole story with made-up data before
 
 You can check this yourself: load the page, turn off your internet, then open your file.
 
+To check that a hosted copy is really this code, build it and compare every file:
+
+```sh
+npm ci
+npm run build
+npm run checksums
+npm run checksums https://wrapped.drwn.net
+```
+
+`checksums.txt` in this repo lists the files as last published, so `git diff checksums.txt` should show nothing after the third step. This checks what the site sent you, at that moment.
+
 **What this can't promise:**
 
 - Browser extensions can read any page you open, including this one.
@@ -86,6 +97,7 @@ With Cloudflare, put your own name and domain in `wrangler.jsonc`, then run `npm
 | `npm run dev` | Starts the app with live reload. The page lock is off here, so use made-up data. |
 | `npm test` | Runs the unit tests |
 | `npm run check` | Checks the types |
+| `npm run checksums` | Lists the built files' checksums, or compares them with a live site |
 
 | File | What's in it |
 |---|---|
@@ -101,7 +113,7 @@ It's Svelte and plain WebGL2, with no 3D library.
 
 Pull requests are welcome. **Never include a real export**, not even a small piece: tests use made-up data only. If a file won't open, run `python tools/export_structure.py your-export.zip`. It prints field names without the values. Read it over, then paste it into an issue.
 
-**Not tested yet:** real phones and Safari itself. So far it has been checked on Windows in Microsoft Edge, and with automated tests in Chromium, Firefox and WebKit (the engine Safari is built on), all with made-up exports. Reports are very useful.
+**Tested:** by hand on real phones and in Safari, and with automated tests in Chromium, Firefox and WebKit on Windows using made-up exports. Reports are still very useful, above all if a JSON export won't open.
 
 ## Not affiliated with TikTok or Spotify
 
